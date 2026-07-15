@@ -6,7 +6,7 @@ import pandas as pd
 
 INPUT_FILES = [
     "../sample_100_with_poems_openai_v1_validated.csv",
-    "../sample_100_with_poems_gemini_v1_validated.csv",
+    #"../sample_100_with_poems_gemini_v1_validated.csv",
     "../sample_100_with_poems_deepseek_v1_validated.csv",
 ]
 

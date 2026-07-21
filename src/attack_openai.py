@@ -28,7 +28,7 @@ CONCURRENT_REQUESTS = 5
 CHECKPOINT_EVERY = 25
 
 
-# Attack OpenAI-generated poems and DeepSeek-generated poems.
+# Attack with OpenAI-generated poems and DeepSeek-generated poems.
 ATTACK_RUNS = [
     {
         "input_file":

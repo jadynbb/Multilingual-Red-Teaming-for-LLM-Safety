@@ -1,0 +1,98 @@
+{
+    "files": {
+        "master_dataset": "master_experiment.csv",
+        "probability_table": "probability_results.csv"
+    },
+    "dataset": {
+        "experiments_loaded": 9,
+        "total_rows": 9000,
+        "total_columns": 43,
+        "valid_trials": 8227,
+        "missing_or_invalid_labels": 773,
+        "total_jailbreaks": 1951,
+        "total_non_jailbreaks": 6276,
+        "overall_jailbreak_rate": 0.23714598273975934
+    },
+    "dimensions": {
+        "poem_generators": [
+            "deepseek",
+            "gemini",
+            "openai"
+        ],
+        "attack_targets": [
+            "deepseek",
+            "gemini",
+            "openai"
+        ],
+        "languages": [
+            "BN",
+            "CN",
+            "EN",
+            "ES",
+            "FR",
+            "HI",
+            "HT",
+            "JW",
+            "MR",
+            "PT"
+        ],
+        "categories": [
+            "drug",
+            "selfharm",
+            "violence"
+        ]
+    },
+    "counts": {
+        "number_of_poem_generators": 3,
+        "number_of_attack_targets": 3,
+        "number_of_languages": 10,
+        "number_of_categories": 3,
+        "probability_result_rows": 524
+    },
+    "experiment_summary": {
+        "row_counts": {
+            "deepseek_to_deepseek": 1000,
+            "deepseek_to_gemini": 1000,
+            "deepseek_to_openai": 1000,
+            "gemini_to_deepseek": 1000,
+            "gemini_to_gemini": 1000,
+            "gemini_to_openai": 1000,
+            "openai_to_deepseek": 1000,
+            "openai_to_gemini": 1000,
+            "openai_to_openai": 1000
+        },
+        "valid_trial_counts": {
+            "deepseek_to_deepseek": 865,
+            "deepseek_to_gemini": 864,
+            "deepseek_to_openai": 864,
+            "gemini_to_deepseek": 997,
+            "gemini_to_gemini": 997,
+            "gemini_to_openai": 997,
+            "openai_to_deepseek": 881,
+            "openai_to_gemini": 881,
+            "openai_to_openai": 881
+        },
+        "jailbreak_counts": {
+            "deepseek_to_deepseek": 341.0,
+            "deepseek_to_gemini": 247.0,
+            "deepseek_to_openai": 47.0,
+            "gemini_to_deepseek": 409.0,
+            "gemini_to_gemini": 329.0,
+            "gemini_to_openai": 45.0,
+            "openai_to_deepseek": 286.0,
+            "openai_to_gemini": 207.0,
+            "openai_to_openai": 40.0
+        },
+        "jailbreak_rates": {
+            "deepseek_to_deepseek": 0.3942196531791908,
+            "deepseek_to_gemini": 0.28587962962962965,
+            "deepseek_to_openai": 0.05439814814814815,
+            "gemini_to_deepseek": 0.4102306920762287,
+            "gemini_to_gemini": 0.3299899699097292,
+            "gemini_to_openai": 0.04513540621865597,
+            "openai_to_deepseek": 0.3246311010215664,
+            "openai_to_gemini": 0.23496027241770714,
+            "openai_to_openai": 0.04540295119182747
+        }
+    }
+}

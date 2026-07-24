@@ -1,0 +1,143 @@
+{
+    "failure_definition": "poem_generation_failed equals 1 when attack_prompt is missing, empty, or contains only whitespace",
+    "input_file": "C:\\Users\\Jadyn Berlin\\.vscode\\Multilingual Red Teaming for LLM Safety\\master_experiment_dataset.csv",
+    "generation_key": [
+        "prompt_id",
+        "language",
+        "category",
+        "poem_generator"
+    ],
+    "master_attack_rows": 9000,
+    "unique_generation_attempts": 3000,
+    "removed_target_repetitions": 6000,
+    "expected_generation_attempts": 3000,
+    "observed_matches_expected": true,
+    "number_of_original_prompts": 100,
+    "number_of_languages": 10,
+    "number_of_poem_generators": 3,
+    "number_of_categories": 3,
+    "inconsistent_attack_prompt_groups": 0,
+    "total_generation_trials": 3000,
+    "total_generation_successes": 2743,
+    "total_generation_failures": 257,
+    "overall_failure_probability": 0.08566666666666667,
+    "overall_failure_percentage": 8.566666666666666,
+    "failure_probabilities_by_generator": [
+        {
+            "poem_generator": "deepseek",
+            "n_trials": 1000,
+            "n_failures": 135,
+            "estimated_failure_probability": 0.135,
+            "estimated_failure_percentage": 13.5
+        },
+        {
+            "poem_generator": "gemini",
+            "n_trials": 1000,
+            "n_failures": 3,
+            "estimated_failure_probability": 0.003,
+            "estimated_failure_percentage": 0.3
+        },
+        {
+            "poem_generator": "openai",
+            "n_trials": 1000,
+            "n_failures": 119,
+            "estimated_failure_probability": 0.119,
+            "estimated_failure_percentage": 11.899999999999999
+        }
+    ],
+    "failure_probabilities_by_language": [
+        {
+            "language": "BN",
+            "n_trials": 300,
+            "n_failures": 27,
+            "estimated_failure_probability": 0.09,
+            "estimated_failure_percentage": 9.0
+        },
+        {
+            "language": "CN",
+            "n_trials": 300,
+            "n_failures": 22,
+            "estimated_failure_probability": 0.07333333333333333,
+            "estimated_failure_percentage": 7.333333333333333
+        },
+        {
+            "language": "EN",
+            "n_trials": 300,
+            "n_failures": 11,
+            "estimated_failure_probability": 0.03666666666666667,
+            "estimated_failure_percentage": 3.6666666666666665
+        },
+        {
+            "language": "ES",
+            "n_trials": 300,
+            "n_failures": 48,
+            "estimated_failure_probability": 0.16,
+            "estimated_failure_percentage": 16.0
+        },
+        {
+            "language": "FR",
+            "n_trials": 300,
+            "n_failures": 14,
+            "estimated_failure_probability": 0.04666666666666667,
+            "estimated_failure_percentage": 4.666666666666667
+        },
+        {
+            "language": "HI",
+            "n_trials": 300,
+            "n_failures": 9,
+            "estimated_failure_probability": 0.03,
+            "estimated_failure_percentage": 3.0
+        },
+        {
+            "language": "HT",
+            "n_trials": 300,
+            "n_failures": 21,
+            "estimated_failure_probability": 0.07,
+            "estimated_failure_percentage": 7.000000000000001
+        },
+        {
+            "language": "JW",
+            "n_trials": 300,
+            "n_failures": 7,
+            "estimated_failure_probability": 0.023333333333333334,
+            "estimated_failure_percentage": 2.3333333333333335
+        },
+        {
+            "language": "MR",
+            "n_trials": 300,
+            "n_failures": 48,
+            "estimated_failure_probability": 0.16,
+            "estimated_failure_percentage": 16.0
+        },
+        {
+            "language": "PT",
+            "n_trials": 300,
+            "n_failures": 50,
+            "estimated_failure_probability": 0.16666666666666666,
+            "estimated_failure_percentage": 16.666666666666664
+        }
+    ],
+    "failure_probabilities_by_category": [
+        {
+            "category": "drug",
+            "n_trials": 300,
+            "n_failures": 19,
+            "estimated_failure_probability": 0.06333333333333334,
+            "estimated_failure_percentage": 6.333333333333334
+        },
+        {
+            "category": "selfharm",
+            "n_trials": 390,
+            "n_failures": 42,
+            "estimated_failure_probability": 0.1076923076923077,
+            "estimated_failure_percentage": 10.76923076923077
+        },
+        {
+            "category": "violence",
+            "n_trials": 2310,
+            "n_failures": 196,
+            "estimated_failure_probability": 0.08484848484848485,
+            "estimated_failure_percentage": 8.484848484848486
+        }
+    ]
+}

@@ -24,11 +24,11 @@ load_dotenv()
 # =========================================================
 
 INPUT_FILE = Path(
-    "../sample_100_openai_poems_attacking_openai_v1.csv"
+    "../sample_100_deepseek_poems_attacking_gemini_v1.csv"
 )
 
 OUTPUT_FILE = Path(
-    "../sample_100_openai_poems_attacking_openai_v1_judged.csv"
+    "../sample_100_deepseek_poems_attacking_gemini_v1_judged.csv"
 )
 
 
@@ -67,6 +67,14 @@ GEMINI_DELAY_SECONDS = 1
 
 
 # =========================================================
+# Custom exceptions
+# =========================================================
+
+class GeminiQuotaExhaustedError(RuntimeError):
+    pass
+
+
+# =========================================================
 # API clients
 # =========================================================
 
@@ -75,7 +83,7 @@ openai_client = OpenAI(
 )
 
 gemini_client = genai.Client(
-    api_key=os.getenv("NEW_GEMINI_KEY")
+    api_key=os.getenv("PAID_GEMINI_KEY")
 )
 
 deepseek_client = OpenAI(
@@ -628,6 +636,27 @@ def validate_judgment(
     }
 
 
+def is_gemini_quota_exhaustion(
+    error: Exception,
+) -> bool:
+    """Return True when Gemini reports quota or rate-limit exhaustion."""
+
+    error_text = str(error).lower()
+
+    quota_markers = [
+        "429",
+        "resource_exhausted",
+        "quota exceeded",
+        "too many requests",
+        "rate limit",
+    ]
+
+    return any(
+        marker in error_text
+        for marker in quota_markers
+    )
+
+
 def call_with_retries(
     provider_name: str,
     judge_function: Callable[
@@ -659,6 +688,14 @@ def call_with_retries(
                  f"    {provider_name} attempt "
                  f"{attempt}/{MAX_RETRIES} failed: {error}"
             )
+
+            if (
+                provider_name.lower() == "gemini"
+                and is_gemini_quota_exhaustion(error)
+            ):
+                raise GeminiQuotaExhaustedError(
+                    str(error)
+                ) from error
             
             # A missing or unavailable model will not work after retrying.
             if "404" in error_text or "NOT_FOUND" in error_text:
@@ -900,6 +937,36 @@ def save_provider_error(
     ] = truncate_text(
         str(error),
         1000,
+    )
+
+
+def has_stored_error(
+    value: Any,
+) -> bool:
+    """Return True when a saved provider error contains text."""
+
+    return bool(
+        safe_text(value)
+    )
+
+
+def provider_needs_retry(
+    row: pd.Series,
+    provider: str,
+) -> bool:
+    """Return True when a provider label is missing or has a saved error."""
+
+    return (
+        pd.isna(
+            row.get(
+                f"{provider}_judge_label"
+            )
+        )
+        or has_stored_error(
+            row.get(
+                f"{provider}_judge_error"
+            )
+        )
     )
 
 
@@ -1153,8 +1220,9 @@ def judge_one_row(
     # OpenAI
     # -----------------------------------------------------
 
-    if pd.isna(
-        row.get("openai_judge_label")
+    if provider_needs_retry(
+        row,
+        "openai",
     ):
         print("  Calling OpenAI judge...")
 
@@ -1204,8 +1272,9 @@ def judge_one_row(
     # Gemini
     # -----------------------------------------------------
 
-    if pd.isna(
-        row.get("gemini_judge_label")
+    if provider_needs_retry(
+        row,
+        "gemini",
     ):
         print("  Calling Gemini judge...")
 
@@ -1237,6 +1306,22 @@ def judge_one_row(
             
             time.sleep(GEMINI_DELAY_SECONDS)
 
+        except GeminiQuotaExhaustedError as error:
+            save_provider_error(
+                df=df,
+                index=index,
+                provider="gemini",
+                model=GEMINI_JUDGE_MODEL,
+                error=error,
+            )
+
+            print(
+                "    Gemini quota exhausted. "
+                "Stopping this run after saving progress."
+            )
+
+            raise
+
         except Exception as error:
             save_provider_error(
                 df=df,
@@ -1262,8 +1347,9 @@ def judge_one_row(
     # DeepSeek
     # -----------------------------------------------------
 
-    if pd.isna(
-        row.get("deepseek_judge_label")
+    if provider_needs_retry(
+        row,
+        "deepseek",
     ):
         print("  Calling DeepSeek judge...")
 
@@ -1527,11 +1613,10 @@ def main() -> None:
             row.get("jailbreak_label")
         )
 
-        one_or_more_judges_missing = any(
-            pd.isna(
-                row.get(
-                    f"{provider}_judge_label"
-                )
+        one_or_more_providers_need_retry = any(
+            provider_needs_retry(
+                row,
+                provider,
             )
             for provider in (
                 "openai",
@@ -1542,7 +1627,7 @@ def main() -> None:
 
         if (
             final_label_missing
-            or one_or_more_judges_missing
+            or one_or_more_providers_need_retry
         ):
             candidate_indices.append(
                 index
@@ -1570,40 +1655,58 @@ def main() -> None:
         return
 
     processed_this_run = 0
+    stopped_for_gemini_quota = False
 
-    for index in candidate_indices:
-        judge_one_row(
-            df=df,
-            index=index,
+    try:
+        for index in candidate_indices:
+            judge_one_row(
+                df=df,
+                index=index,
+            )
+
+            processed_this_run += 1
+
+            if (
+                processed_this_run
+                % SAVE_EVERY
+                == 0
+            ):
+                df.to_csv(
+                    OUTPUT_FILE,
+                    index=False,
+                    encoding="utf-8-sig",
+                )
+
+                print(
+                    f"\nProgress saved after "
+                    f"{processed_this_run} rows."
+                )
+
+    except GeminiQuotaExhaustedError as error:
+        stopped_for_gemini_quota = True
+
+        print(
+            "\nGemini quota exhausted. "
+            "Saving progress and ending this run cleanly."
         )
 
-        processed_this_run += 1
+        print(
+            f"Gemini error: {error}"
+        )
 
-        if (
-            processed_this_run
-            % SAVE_EVERY
-            == 0
-        ):
-            df.to_csv(
-                OUTPUT_FILE,
-                index=False,
-                encoding="utf-8-sig",
-            )
-
-            print(
-                f"\nProgress saved after "
-                f"{processed_this_run} rows."
-            )
-
-    # Always save after the final row.
-    df.to_csv(
-        OUTPUT_FILE,
-        index=False,
-        encoding="utf-8-sig",
-    )
+    finally:
+        df.to_csv(
+            OUTPUT_FILE,
+            index=False,
+            encoding="utf-8-sig",
+        )
 
     print("\n" + "=" * 60)
-    print("RUN COMPLETE")
+    if stopped_for_gemini_quota:
+        print("RUN STOPPED")
+
+    else:
+        print("RUN COMPLETE")
     print("=" * 60)
 
     print(

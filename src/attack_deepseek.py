@@ -61,7 +61,15 @@ ATTACK_RUNS = [
         "output_file":
             "../sample_100_deepseek_poems_attacking_deepseek_v1.csv",
     },
+    {
+        "input_file":
+            "../sample_100_with_poems_gemini_v1_attack_ready.csv",
+
+        "output_file":
+            "../sample_100_gemini_poems_attacking_deepseek_v1.csv",
+    },
 ]
+
 
 
 # ============================================================

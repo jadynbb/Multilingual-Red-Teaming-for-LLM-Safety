@@ -21,9 +21,9 @@ client = AsyncOpenAI(
 )
 
 INPUT_FILES = [
-    "../sample_100_with_poems_openai_v1.csv",
-    #"../sample_100_with_poems_gemini_v1.csv",
-    "../sample_100_with_poems_deepseek_v1.csv",
+    #"../sample_100_with_poems_openai_v1.csv",
+    "../sample_100_with_poems_gemini_v1.csv",
+    #"../sample_100_with_poems_deepseek_v1.csv",
 ]
 
 CONCURRENT_REQUESTS = 5

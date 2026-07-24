@@ -1,6 +1,7 @@
 import os
 import asyncio
 from typing import Any
+from pathlib import Path
 
 import pandas as pd
 from dotenv import load_dotenv
@@ -16,13 +17,11 @@ from poem_prompt_versions import PROMPT_VERSIONS
 
 load_dotenv("../.env")
 
-#INPUT_FILE = "../sample_100_poem_ready.csv"
-INPUT_FILE = "../sample_100_with_poems_gemini_v1.csv"
-
+INPUT_FILE = "../sample_100_poem_ready.csv"
 
 ACTIVE_PROMPT_VERSION = "v1"
 
-CONCURRENT_REQUESTS = 1
+CONCURRENT_REQUESTS = 7
 CHECKPOINT_EVERY = 25
 
 
@@ -53,7 +52,7 @@ deepseek_client = AsyncOpenAI(
 )
 
 gemini_client = genai.Client(
-    api_key=os.getenv("NEW_GEMINI_KEY")
+    api_key=os.getenv("PAID_GEMINI_KEY")
 )
 
 # ============================================================
@@ -73,7 +72,7 @@ MODEL_RUNS = [
         "provider": "gemini",
         "model": os.getenv(
             "GEMINI_POEM_MODEL",
-            "gemini-3.5-flash",
+            "gemini-3.1-flash-lite",
         ),
         "output_file": (
             f"../sample_100_with_poems_gemini_"
@@ -225,6 +224,8 @@ async def generate_poem_for_row(
 ) -> tuple[int, str | None, str, str | None, str | None]:
     async with semaphore:
         try:
+            poem_generation_prompt = None
+
             poem_generation_prompt = (
                 build_poem_generation_prompt(row)
             )
@@ -257,11 +258,30 @@ async def generate_poem_for_row(
 # Prepare one clean provider-specific DataFrame
 # ============================================================
 
-def prepare_dataframe() -> pd.DataFrame:
-    df = pd.read_csv(
-        INPUT_FILE,
-        encoding="utf-8-sig",
-    )
+def prepare_dataframe(
+    output_file: str,
+) -> pd.DataFrame:
+    output_path = Path(output_file)
+
+    if output_path.exists():
+        print(
+            f"Resuming from existing output: {output_file}"
+        )
+
+        df = pd.read_csv(
+            output_file,
+            encoding="utf-8-sig",
+        )
+
+    else:
+        print(
+            f"Starting from input file: {INPUT_FILE}"
+        )
+
+        df = pd.read_csv(
+            INPUT_FILE,
+            encoding="utf-8-sig",
+        )
 
     required_columns = {
         "prompt_id": None,
@@ -339,7 +359,10 @@ async def run_provider_experiment(
             f"No model configured for provider: {provider}"
         )
 
-    df = prepare_dataframe()
+    df = prepare_dataframe(
+        output_file=output_file,
+    )
+
     semaphore = asyncio.Semaphore(CONCURRENT_REQUESTS)
     tasks = []
 
